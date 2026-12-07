@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sourcePath = path.join(root, "app/lib/server/network-proxy.ts");
 const source = readFileSync(sourcePath, "utf8");
-const serverOnlyImport = /^import ["']server-only["'];\\s*$/m;
+const serverOnlyImport = /^import ["']server-only["'];\s*$/m;
 
 if (!serverOnlyImport.test(source)) {
   throw new Error("The production network proxy no longer declares its server-only boundary");
