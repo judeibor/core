@@ -20,7 +20,7 @@ const { mapNetworkSnapshotToWorkbenchProps } = await import(
 );
 
 const { verifyNetworkManifestDocument } = await import(
-  path.join(ROOT, "app/lib/server/network-proxy.ts")
+  path.join(ROOT, "tests/explorer/load-server-network-proxy.mjs")
 );
 const nobleEd = await import("@noble/ed25519");
 const { blake3 } = await import("@noble/hashes/blake3.js");
@@ -252,13 +252,14 @@ test("Explorer verifies quorum-signed NetworkManifest against pinned network ide
   }));
   const now = Date.now();
   const manifest = {
-    manifest_version: 1,
+    manifest_version: 2,
     profile: "BETA",
     network_id: "vector-beta-test",
     genesis_commitment: "ab".repeat(32),
     protocol_version: "vector-network/2.0.0",
     signer_epoch: 1,
     signer_set_hash: manifestHash(signers.slice().sort((a, b) => a.signer_id.localeCompare(b.signer_id))),
+    quorum_threshold_bps: 6667,
     sequence: 1,
     previous_manifest_hash: null,
     issued_at_ms: now - 1000,
@@ -277,11 +278,14 @@ test("Explorer verifies quorum-signed NetworkManifest against pinned network ide
         peer_id: "12D3KooWTestPeerB",
       },
     ],
-    bootstrap_peers: [],
+    bootstrap_peers: [
+      "/dns4/seed-beta-a.example.org/tcp/9000/p2p/12D3KooWTestSeedA",
+      "/dns4/seed-beta-b.example.org/tcp/9000/p2p/12D3KooWTestSeedB",
+    ],
     signatures: [],
   };
   const payload = canonicalBytes({
-    domain: "evechain/network-manifest/v1",
+    domain: "evechain/network-manifest/v2",
     manifest: { ...manifest, signatures: [] },
   });
   manifest.signatures = await Promise.all(seeds.slice(0, 3).map(async (seed, index) => ({
@@ -293,6 +297,7 @@ test("Explorer verifies quorum-signed NetworkManifest against pinned network ide
     EVECHAIN_BETA_EXPECTED_NETWORK_ID: manifest.network_id,
     EVECHAIN_BETA_EXPECTED_GENESIS_COMMITMENT: manifest.genesis_commitment,
     EVECHAIN_BETA_EXPECTED_PROTOCOL_VERSION: manifest.protocol_version,
+    EVECHAIN_BETA_EXPECTED_QUORUM_THRESHOLD_BPS: "6667",
     EVECHAIN_BETA_EXPECTED_SIGNER_EPOCH: "1",
     EVECHAIN_BETA_EXPECTED_MANIFEST_SEQUENCE: "1",
     EVECHAIN_BETA_TRUSTED_SIGNERS_JSON: JSON.stringify(signers),
