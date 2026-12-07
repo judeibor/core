@@ -1,5 +1,5 @@
-use evechain_types::*;
 use evechain_types::protocol_version::NetworkProfile;
+use evechain_types::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
